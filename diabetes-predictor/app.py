@@ -22,21 +22,21 @@ st.set_page_config(
 # โดยไม่โหลดซ้ำทุกครั้งที่ผู้ใช้ interact กับ app
 # นี่คือ performance optimization ที่สำคัญมาก
 
-# หาตำแหน่งของไฟล์ app.py นี้
+
+
 BASE_DIR = Path(__file__).resolve().parent
 
 def load_model():
-    # สร้าง Path ไปยังไฟล์โมเดลโดยเริ่มจากโฟลเดอร์ที่ app.py อยู่
+    # 1. โหลด Pipeline
     model_path = BASE_DIR / "model_artifacts" / "diabetes_pipeline.pkl"
-    
-    # โหลดโมเดล
     pipeline = joblib.load(model_path)
     
-    # สำหรับ metadata (ถ้าจำเป็นต้องใช้)
+    # 2. โหลด Metadata (เพิ่มส่วนนี้เข้าไป)
     metadata_path = BASE_DIR / "model_artifacts" / "model_metadata.json"
-    # ... โหลด metadata ...
+    with open(metadata_path, 'r') as f:
+        metadata = json.load(f)
     
-    return pipeline, metadata
+    return pipeline, metadata # ตอนนี้จะ return ได้ปกติแล้วครับ
 
 # โหลดโมเดล — Streamlit จะแสดง spinner ระหว่างรอ
 with st.spinner("กำลังโหลดโมเดล..."):
@@ -207,3 +207,4 @@ if predict_button:
             use_container_width=True
 
         )
+
