@@ -4,7 +4,9 @@ import streamlit as st
 import numpy as np
 import joblib
 import json
-
+import os
+import joblib
+from pathlib import Path
 # ===== การตั้งค่าหน้าเว็บ =====
 # st.set_page_config ต้องเป็น Streamlit command แรกเสมอ
 # ถ้าเรียกทีหลังจะ error
@@ -19,12 +21,21 @@ st.set_page_config(
 # ใช้ @st.cache_resource เพื่อโหลดโมเดลครั้งเดียว
 # โดยไม่โหลดซ้ำทุกครั้งที่ผู้ใช้ interact กับ app
 # นี่คือ performance optimization ที่สำคัญมาก
-@st.cache_resource
+
+# หาตำแหน่งของไฟล์ app.py นี้
+BASE_DIR = Path(__file__).resolve().parent
+
 def load_model():
-    """โหลด pipeline และ metadata — ทำครั้งเดียวตอนเริ่ม app"""
-    pipeline = joblib.load("model_artifacts/diabetes_pipeline.pkl")
-    with open("model_artifacts/model_metadata.json", "r", encoding="utf-8") as f:
-        metadata = json.load(f)
+    # สร้าง Path ไปยังไฟล์โมเดลโดยเริ่มจากโฟลเดอร์ที่ app.py อยู่
+    model_path = BASE_DIR / "model_artifacts" / "diabetes_pipeline.pkl"
+    
+    # โหลดโมเดล
+    pipeline = joblib.load(model_path)
+    
+    # สำหรับ metadata (ถ้าจำเป็นต้องใช้)
+    metadata_path = BASE_DIR / "model_artifacts" / "model_metadata.json"
+    # ... โหลด metadata ...
+    
     return pipeline, metadata
 
 # โหลดโมเดล — Streamlit จะแสดง spinner ระหว่างรอ
@@ -194,4 +205,5 @@ if predict_button:
         st.dataframe(
             pd.DataFrame.from_dict(summary, orient="index", columns=["ค่า"]),
             use_container_width=True
+
         )
